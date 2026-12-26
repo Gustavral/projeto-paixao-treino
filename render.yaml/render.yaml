@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: projeto-paixao-treino
+    env: static
+    buildCommand: ""
+    staticPublishPath: .
+
+
+
+
