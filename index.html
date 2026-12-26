@@ -122,7 +122,30 @@
   #confete{position:fixed;inset:0;pointer-events:none;z-index:99}
   #toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);background:var(--verde);color:#0b2013;font-weight:900;padding:14px 22px;border-radius:999px;z-index:100;transition:transform .45s ease;box-shadow:0 14px 34px rgba(0,0,0,.45);text-align:center;max-width:92vw}
   #toast.show{transform:translate(-50%,0)}
+
+  /* ===== ABAS + BAIXAR ===== */
+  #abas{position:sticky;top:8px;z-index:40;display:flex;gap:8px;flex-wrap:wrap;background:rgba(16,16,20,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px;margin:34px 0 4px}
+  #abas button{cursor:pointer;border:1px solid var(--line);background:#1d1d25;color:var(--txt);border-radius:999px;padding:10px 16px;font-weight:900;font-size:13px;letter-spacing:1px;transition:all .25s ease}
+  #abas button.ativa{background:var(--laranja);color:#17110b;border-color:var(--laranja)}
+  #abas button.baixar{background:var(--verde);color:#0b2013;border-color:var(--verde);margin-left:auto}
+  .treino.tab-oculta{display:none}
+  .dia-sem{cursor:pointer;transition:transform .25s ease}
+  .dia-sem:active{transform:scale(.95)}
+  .btn-baixar{background:var(--verde);color:#0b2013}
+  @media print{
+    body{background:#fff;color:#111;padding:0}
+    body::before{display:none}
+    #hud,#abas,#desafio,#confete,#toast,.hero-cta,.ck,.fechar-dia,.barra-dia,.tape{display:none !important}
+    .treino,.regras,.stat,.dia-sem{background:#fff !important;border-color:#ccc !important;break-inside:avoid}
+    .treino.tab-oculta{display:block !important}
+    .treino h2,.hero h1,.regras h3,.stat b{color:#111 !important;-webkit-text-stroke:0}
+    .treino .foco,td.obs,.hero-txt p,.regras li{color:#333 !important}
+    .rv{opacity:1 !important;transform:none !important}
+    td,th{border-color:#ddd !important}
+    .foto-box img{box-shadow:none}
+  }
 </style>
+
 
 </head>
 <body>
@@ -147,6 +170,7 @@
         
         <div class="hero-cta">
           <button class="btn btn-fogo" id="btn-hoje">🔥 Qual é o treino de hoje?</button>
+          <button class="btn btn-baixar" id="btn-baixar">⬇ Baixar o treino (PDF)</button>
           <button class="btn btn-ghost" id="btn-desafio-topo">🎲 Desafio relâmpago</button>
         </div>
         <p class="assinatura">Montado por <b>Gustavo</b> — porque amigo de verdade entrega o treino pronto. 💪</p>
@@ -164,6 +188,20 @@
     <div class="dia-sem corr"><b>SÁB</b><small>Corrida forte</small></div>
     <div class="dia-sem desc"><b>DOM</b><small>Descanso</small></div>
   </div>
+
+  
+  <nav id="abas">
+    <button data-aba="hoje" class="ativa">🔥 HOJE</button>
+    <button data-aba="0">SEG</button>
+    <button data-aba="1">TER</button>
+    <button data-aba="2">QUA</button>
+    <button data-aba="3">QUI</button>
+    <button data-aba="4">SEX</button>
+    <button data-aba="5">SÁB</button>
+    <button data-aba="6">DOM</button>
+    <button data-aba="tudo">TUDO</button>
+    <button class="baixar" id="btn-baixar-2">⬇ BAIXAR</button>
+  </nav>
 
   <section class="treino rv">
     <div class="n">01</div>
@@ -379,6 +417,40 @@
   renderXP();
 })();
 </script>
+
+<script>
+(function(){
+  var hojeIdx=(new Date().getDay()+6)%7;
+  var sections=document.querySelectorAll('.treino');
+  var botoes=document.querySelectorAll('#abas button[data-aba]');
+  function mostrar(sel){
+    botoes.forEach(function(b){ b.classList.toggle('ativa', b.dataset.aba===String(sel)); });
+    sections.forEach(function(sec,i){
+      var show = (sel==='tudo') || (sel==='hoje' && i===hojeIdx) || (parseInt(sel,10)===i);
+      sec.classList.toggle('tab-oculta', !show);
+      if(show){ sec.classList.add('on'); }
+    });
+  }
+  botoes.forEach(function(b){ b.addEventListener('click',function(){
+    mostrar(b.dataset.aba);
+    var nav=document.getElementById('abas'); if(nav) nav.scrollIntoView({behavior:'smooth',block:'start'});
+  }); });
+  // grade da semana clicavel
+  document.querySelectorAll('.dia-sem').forEach(function(d,i){
+    d.title='Ver o treino deste dia';
+    d.addEventListener('click',function(){ mostrar(String(i));
+      var nav=document.getElementById('abas'); if(nav) nav.scrollIntoView({behavior:'smooth',block:'start'}); });
+  });
+  // botao treino de hoje volta pra aba HOJE
+  var bh=document.getElementById('btn-hoje');
+  if(bh) bh.addEventListener('click',function(){ mostrar('hoje'); });
+  // baixar = imprimir/salvar PDF com tudo aberto
+  function baixar(){ mostrar('tudo'); setTimeout(function(){ window.print(); },250); }
+  ['btn-baixar','btn-baixar-2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('click',baixar); });
+  mostrar('hoje');
+})();
+</script>
 </body>
+
 
 </html>
